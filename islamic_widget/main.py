@@ -17,6 +17,7 @@ from gi.repository import Gtk, Gdk, GLib
 from pathlib import Path
 from islamic_widget import config as cfg_mod
 from islamic_widget.quotes import QuoteManager
+from islamic_widget.theme import ThemeEngine
 
 # Paths
 _ASSETS_DIR = Path(__file__).parent.parent / "assets"
@@ -301,6 +302,8 @@ class WidgetApp(Gtk.Application):
 
     def do_activate(self):
         win = IslamicWidget(self, self._cfg)
+        self._engine = ThemeEngine(win, self._cfg)
+        self._engine.start()
         win.present()
 
 
