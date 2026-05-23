@@ -1,0 +1,5 @@
+{
+    "position": { "anchor": "top-right", "margin_top": 16, "margin_right": 16, "margin_bottom": 16, "margin_left": 16 },
+    "cycling": { "timer_seconds": 60, "shuffle": true },
+    "appearance": { "width": 340, "keep_above": true, "font_arabic": "Noto Naskh Arabic", "font_english": "Sans" }
+}

@@ -1,0 +1,25 @@
+[build-system]
+requires      = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.backends.legacy:build"
+
+[project]
+name            = "islamic-quotes-widget"
+version         = "0.1.0"
+description     = "GNOME desktop widget that cycles through Islamic quotes, color-matched to your wallpaper"
+readme          = "README.md"
+license         = { text = "MIT" }
+requires-python = ">=3.10"
+
+dependencies = [
+    "Pillow>=10.0",
+]
+
+[project.scripts]
+islamic-widget = "islamic_widget.main:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["islamic_widget*"]
+
+[tool.setuptools.package-data]
+islamic_widget = ["../data/*.json", "../assets/*.css"]

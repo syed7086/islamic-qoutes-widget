@@ -1,0 +1,55 @@
+/*
+ * widget.css — GTK4 stylesheet for the Islamic Quotes Widget
+ *
+ * Colors here are the static defaults.
+ * Chunk 5 (ThemeEngine) will inject dynamic wallpaper-derived colors
+ * by generating a new CssProvider at runtime and layering it on top
+ * with STYLE_PROVIDER_PRIORITY_APPLICATION + 1.
+ */
+
+.widget-window {
+    background: transparent;
+}
+
+.card {
+    background-color: rgba(15, 15, 20, 0.82);
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+.accent-bar {
+    /* Teal — matches the Islamic green palette */
+    background-color: #1D9E75;
+    border-radius: 12px 12px 0 0;
+}
+
+.content {
+    padding: 14px 18px 16px 18px;
+}
+
+.arabic {
+    font-family: "Noto Naskh Arabic", "Amiri", "Scheherazade New", serif;
+    font-size: 22px;
+    color: rgba(255, 255, 255, 0.95);
+    /* RTL direction so Arabic renders correctly */
+}
+
+.divider {
+    margin: 4px 0;
+    background-color: rgba(255, 255, 255, 0.12);
+    min-height: 1px;
+}
+
+.english {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.88);
+    font-style: italic;
+    /* GTK label line-height is set via line_height attribute in Pango,
+       not CSS — keep font-size consistent here */
+}
+
+.source {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.50);
+    margin-top: 2px;
+}
