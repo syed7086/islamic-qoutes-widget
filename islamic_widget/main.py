@@ -18,6 +18,7 @@ from pathlib import Path
 from islamic_widget import config as cfg_mod
 from islamic_widget.quotes import QuoteManager
 from islamic_widget.theme import ThemeEngine
+from islamic_widget.position import WidgetContextMenu
 
 # Paths
 _ASSETS_DIR = Path(__file__).parent.parent / "assets"
@@ -304,6 +305,7 @@ class WidgetApp(Gtk.Application):
         win = IslamicWidget(self, self._cfg)
         self._engine = ThemeEngine(win, self._cfg)
         self._engine.start()
+        self._menu = WidgetContextMenu(win, self._cfg)
         win.present()
 
 
