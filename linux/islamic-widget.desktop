@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Islamic Quotes Widget
+Comment=Desktop widget showing rotating Islamic quotes
+Exec=bash /home/%u/Downloads/islamic-qoutes-widget/run.sh
+Icon=accessories-clock
+StartupNotify=false
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Delay=5

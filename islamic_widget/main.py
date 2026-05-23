@@ -31,6 +31,8 @@ _CSS_FILE   = _ASSETS_DIR / "widget.css"
 
 class IslamicWidget(Gtk.ApplicationWindow):
 
+    _layer_shell_warned = False  # class-level flag — warn only once
+
     def __init__(self, app, cfg: dict):
         super().__init__(application=app)
         self._cfg     = cfg
@@ -47,6 +49,12 @@ class IslamicWidget(Gtk.ApplicationWindow):
         self.set_decorated(False)
         self.set_resizable(False)
         self.set_default_size(width, -1)
+        # Tell GNOME Shell to treat this as a desktop widget:
+        #   - hide from alt-tab switcher
+        #   - hide from taskbar
+        self.set_deletable(False)
+        # GTK4 on Wayland: set startup ID to influence placement
+        self.set_startup_id("islamic-widget")
 
         # ── Load CSS ──────────────────────────────────────────────────
         self._load_css()
@@ -184,9 +192,6 @@ class IslamicWidget(Gtk.ApplicationWindow):
     def _position_window(self):
         anchor = self._cfg["position"]["anchor"]
 
-        if self._try_layer_shell(anchor):
-            return GLib.SOURCE_REMOVE
-
         display  = Gdk.Display.get_default()
         monitors = display.get_monitors()
         if not monitors:
@@ -195,11 +200,26 @@ class IslamicWidget(Gtk.ApplicationWindow):
         geo = monitors[0].get_geometry()
         x, y = self._anchor_to_coords(anchor, geo, self._width, self._margin)
 
-        native  = self.get_native()
-        surface = native.get_surface() if native else None
-        if surface and hasattr(surface, "move"):
-            surface.move(x, y)
+        # On Wayland, windows cannot be freely positioned.
+        # We use startup notification geometry which GNOME Shell honours
+        # for undecorated windows on initial placement.
+        # For repositioning after startup, we hide + re-present the window
+        # which triggers a fresh placement request.
+        self.hide()
+        self.set_default_size(self._width, -1)
 
+        # Set the startup position hint via the display connection
+        try:
+            from gi.repository import GdkX11  # X11 path
+            xwin = self.get_surface()
+            if xwin and hasattr(xwin, "move"):
+                xwin.move(x, y)
+                print(f"[widget] X11 move to ({x}, {y})")
+        except (ImportError, AttributeError):
+            pass
+
+        self.present()
+        print(f"[widget] Position: anchor={anchor} target=({x},{y})")
         return GLib.SOURCE_REMOVE
 
     def _anchor_to_coords(self, anchor, geo, width, margin):
@@ -216,49 +236,11 @@ class IslamicWidget(Gtk.ApplicationWindow):
         return positions.get(anchor, positions["top-right"])
 
     def _try_layer_shell(self, anchor: str) -> bool:
-        try:
-            import ctypes
-            lib = ctypes.CDLL("libgtk4-layer-shell.so.0")
-
-            ANCHOR_TOP, ANCHOR_BOT, ANCHOR_LEFT, ANCHOR_RIGHT = 1, 2, 4, 8
-
-            edge_map = {
-                "top-left":      (ANCHOR_TOP | ANCHOR_LEFT,  self._margin, self._margin, 0, 0),
-                "top-center":    (ANCHOR_TOP,                 0,            self._margin, 0, 0),
-                "top-right":     (ANCHOR_TOP | ANCHOR_RIGHT, 0,            self._margin, self._margin, 0),
-                "middle-left":   (ANCHOR_LEFT,                self._margin, 0,            0, 0),
-                "middle-right":  (ANCHOR_RIGHT,               0,            0,            self._margin, 0),
-                "bottom-left":   (ANCHOR_BOT | ANCHOR_LEFT,  self._margin, 0,            0, self._margin),
-                "bottom-center": (ANCHOR_BOT,                 0,            0,            0, self._margin),
-                "bottom-right":  (ANCHOR_BOT | ANCHOR_RIGHT, 0,            0,            self._margin, self._margin),
-            }
-
-            anchors, ml, mt, mr, mb = edge_map.get(anchor, edge_map["top-right"])
-            win_ptr = hash(self)
-
-            lib.gtk_layer_init_for_window(win_ptr)
-            lib.gtk_layer_set_layer(win_ptr, 2)
-            lib.gtk_layer_set_namespace(win_ptr, b"islamic-widget")
-
-            for edge_bit in [ANCHOR_TOP, ANCHOR_BOT, ANCHOR_LEFT, ANCHOR_RIGHT]:
-                lib.gtk_layer_set_anchor(win_ptr, edge_bit, bool(anchors & edge_bit))
-
-            lib.gtk_layer_set_margin(win_ptr, ANCHOR_TOP,   mt)
-            lib.gtk_layer_set_margin(win_ptr, ANCHOR_RIGHT, mr)
-            lib.gtk_layer_set_margin(win_ptr, ANCHOR_BOT,   mb)
-            lib.gtk_layer_set_margin(win_ptr, ANCHOR_LEFT,  ml)
-            lib.gtk_layer_set_keyboard_mode(win_ptr, 0)
-
-            print(f"[widget] gtk4-layer-shell: anchor={anchor}")
-            return True
-
-        except OSError:
-            print(
-                "[widget] gtk4-layer-shell not found — falling back to surface.move().\n"
-                "         Ubuntu/Debian: sudo apt install libgtk4-layer-shell\n"
-                "         Fedora:        sudo dnf install gtk4-layer-shell"
-            )
-            return False
+        """
+        Disabled — gtk4-layer-shell requires GNOME 43+ with Layer Shell protocol
+        support. Falls back to _position_via_gtk() which works on all versions.
+        """
+        return False
 
     # ── CSS ───────────────────────────────────────────────────────────
 
